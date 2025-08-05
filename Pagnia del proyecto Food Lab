@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Lab: Mikhuna Yachay Wasi</title>
+    <!-- Chosen Palette: Warm Neutrals (Stone, Amber, Emerald, Terracotta) -->
+    <!-- Application Structure Plan: A narrative-driven, single-page application with five thematic sections: 1) Introduction, 2) The Problem (interactive charts), 3) Our Treasure (interactive food gallery), 4) Our Journey (process timeline), and 5) The Solution (actionable tips). This structure guides the user from understanding the core issue to discovering the solution and feeling empowered to act, which is more engaging than a traditional report layout. -->
+    <!-- Visualization & Content Choices: 1) UPF Consumption -> Goal: Impactful Comparison -> Viz: Interactive Doughnut Chart -> Interaction: Toggle buttons to switch datasets (gaseosas, snacks) -> Justification: Doughnut charts are excellent for showing part-to-whole relationships, and the interaction makes exploring the data engaging. (Chart.js). 2) Regional Foods -> Goal: Inform & Showcase -> Viz: Grid of clickable cards -> Interaction: Clicking a card opens a modal with details -> Justification: A gallery format is visually appealing and modals prevent clutter. (HTML/CSS/JS). 3) Project Phases -> Goal: Organize & Explain -> Viz: Accordion/Timeline -> Interaction: Click to expand -> Justification: Condenses a lot of text into a manageable, user-controlled format. (HTML/CSS/JS). -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #FDFBF8;
+            color: #4A4A4A;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .modal-backdrop {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+        .nav-button.active {
+            background-color: #84A98C;
+            color: white;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-40">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-emerald-800">Food Lab</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#problema" class="text-gray-600 hover:text-emerald-700">El Problema</a>
+                <a href="#tesoro" class="text-gray-600 hover:text-emerald-700">Nuestro Tesoro</a>
+                <a href="#viaje" class="text-gray-600 hover:text-emerald-700">El Viaje</a>
+                <a href="#solucion" class="text-gray-600 hover:text-emerald-700">¡Súmate!</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="text-center py-20 px-6 bg-amber-50">
+            <div class="container mx-auto">
+                <h2 class="text-sm font-bold uppercase tracking-widest text-emerald-700">Colegio Secundario N° 18 - Coranzulí, Jujuy</h2>
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-800 mt-4">Food Lab: Mikhuna Yachay Wasi</h1>
+                <p class="text-lg md:text-xl mt-6 max-w-3xl mx-auto text-gray-600">Un viaje para redescubrir nuestros sabores, fortalecer nuestra salud y proteger nuestra cultura del avance de los alimentos ultraprocesados.</p>
+            </div>
+        </section>
+
+        <section id="problema" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold text-gray-800">El Problema en Nuestros Platos</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        En nuestra comunidad, observamos una tendencia preocupante: los alimentos ultraprocesados (UPF) están desplazando a nuestras comidas tradicionales. Para entender la magnitud, realizamos 35 encuestas a nuestros compañeros. Los resultados nos abrieron los ojos.
+                    </p>
+                </div>
+
+                <div class="mt-12 md:mt-16 bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="w-full md:w-1/2">
+                            <h3 class="text-xl font-bold text-center text-gray-700">Consumo Semanal de UPF en Adolescentes</h3>
+                             <div class="flex justify-center flex-wrap gap-2 my-4">
+                                <button id="btn-gaseosas" class="nav-button px-4 py-2 text-sm font-medium rounded-full bg-gray-200 hover:bg-emerald-600 hover:text-white transition-colors">🥤 Gaseosas y Jugos</button>
+                                <button id="btn-snacks" class="nav-button px-4 py-2 text-sm font-medium rounded-full bg-gray-200 hover:bg-emerald-600 hover:text-white transition-colors">🍟 Snacks Salados</button>
+                                <button id="btn-galletas" class="nav-button px-4 py-2 text-sm font-medium rounded-full bg-gray-200 hover:bg-emerald-600 hover:text-white transition-colors">🍪 Galletas y Golosinas</button>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="upfChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-1/2 flex flex-col justify-center">
+                             <h3 id="analysis-title" class="text-2xl font-bold text-emerald-800 mb-4"></h3>
+                             <p id="analysis-text" class="text-gray-600 text-base leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tesoro" class="py-16 md:py-24 bg-emerald-50/50">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold text-gray-800">Nuestro Tesoro Ancestral</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        Frente al avance de los UPF, decidimos mirar hacia nuestras raíces. La Puna jujeña es hogar de alimentos con un inmenso valor nutricional y cultural. Entrevistamos a los mayores de nuestra comunidad para rescatar este conocimiento en riesgo de desaparecer.
+                    </p>
+                </div>
+                <div id="food-gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+                </div>
+            </div>
+        </section>
+
+        <section id="viaje" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold text-gray-800">Nuestro Viaje de Aprendizaje</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        Este proyecto fue una aventura de investigación y acción. Aplicamos un enfoque STEAM, combinando ciencia, tecnología, arte y matemática para abordar un problema real y construir soluciones desde adentro.
+                    </p>
+                </div>
+                <div id="accordion-container" class="max-w-4xl mx-auto mt-12 space-y-4">
+                </div>
+            </div>
+        </section>
+
+        <section id="solucion" class="py-16 md:py-24 bg-amber-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold text-gray-800">¡Súmate al Cambio!</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        Nuestro trabajo demostró que con información y conciencia, podemos tomar mejores decisiones. Te invitamos a ser parte de la solución para cuidar nuestra salud y nuestra cultura.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12 text-center">
+                    <div class="bg-white p-8 rounded-2xl shadow-md">
+                        <div class="text-4xl">🌱</div>
+                        <h3 class="text-xl font-bold mt-4">Elige Productos Locales</h3>
+                        <p class="mt-2 text-gray-600">Apoya a nuestros productores. Consume alimentos frescos y nutritivos que cuentan la historia de nuestra tierra.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl shadow-md">
+                        <div class="text-4xl">🔍</div>
+                        <h3 class="text-xl font-bold mt-4">Lee las Etiquetas</h3>
+                        <p class="mt-2 text-gray-600">¡Que no te engañen! Fíjate en los sellos y en la cantidad de azúcar, grasas y sodio. La información es poder.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl shadow-md">
+                        <div class="text-4xl">🍲</div>
+                        <h3 class="text-xl font-bold mt-4">Cocina en Familia</h3>
+                        <p class="mt-2 text-gray-600">Redescubre las recetas de los abuelos. Compartir la cocina es una forma deliciosa de mantener viva nuestra cultura.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-6 text-center">
+            <h3 class="text-2xl font-bold">Food Lab: Mikhuna Yachay Wasi</h3>
+            <p class="mt-4">Un proyecto del Colegio Secundario N° 18</p>
+            <p>Coranzulí, Susques, Jujuy</p>
+            <div class="mt-6">
+                <p class="font-bold">Equipo:</p>
+                <p>Alumnas: Antonela Felicidad Cussi, Mia Ambar Nicole Flores</p>
+                <p>Asesor Docente: Prof. Federico Daniel Gimenez</p>
+                <p>Asesora Científica: Lic. Lorena Claudia García</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="food-modal" class="modal-backdrop fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden opacity-0">
+        <div class="modal-content bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto transform scale-95">
+            <div class="p-6 md:p-8">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 id="modal-title" class="text-3xl font-bold text-emerald-800"></h2>
+                        <p id="modal-subtitle" class="text-gray-500 mt-1"></p>
+                    </div>
+                    <button id="close-modal" class="text-gray-500 hover:text-gray-800 text-3xl">&times;</button>
+                </div>
+                <div class="mt-6">
+                    <img id="modal-image" src="" alt="" class="w-full h-48 object-cover rounded-lg">
+                    <div class="mt-6 space-y-4">
+                        <p id="modal-description" class="text-gray-600 leading-relaxed"></p>
+                        <div>
+                            <h4 class="font-bold text-gray-700">Valor Nutricional y Cultural:</h4>
+                            <p id="modal-value" class="text-gray-600"></p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-700">Usos Tradicionales:</h4>
+                            <p id="modal-uses" class="text-gray-600"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const chartData = {
+        gaseosas: {
+            labels: ['1-2 veces/sem', '3-4 veces/sem', '5-7 veces/sem', 'Nunca'],
+            data: [59, 21, 12, 8],
+            title: 'Gaseosas y Jugos Industriales',
+            text: 'Casi el 60% de los estudiantes consume bebidas azucaradas al menos una o dos veces por semana. Estas bebidas son una fuente principal de azúcares añadidos, asociados al sobrepeso y riesgo de diabetes.'
+        },
+        snacks: {
+            labels: ['1-2 veces/sem', '3-4 veces/sem', '5-7 veces/sem'],
+            data: [85, 10, 5],
+            title: 'Snacks Salados (Papas fritas, etc.)',
+            text: '¡Un alarmante 85% consume snacks salados semanalmente! Estos productos suelen tener un alto contenido de sodio y grasas no saludables, que impactan la salud cardiovascular.'
+        },
+        galletas: {
+            labels: ['3-4 veces/sem', '1-2 veces/sem', '5-7 veces/sem'],
+            data: [41, 35, 24],
+            title: 'Galletas Dulces y Golosinas',
+            text: 'Más del 40% de los jóvenes consume galletas y golosinas 3 o 4 veces por semana. Estos productos ultraprocesados contribuyen a una dieta monótona y desplazan a alimentos más nutritivos.'
+        }
+    };
+
+    const regionalFoods = [
+        {
+            id: 'papa-andina',
+            name: 'Papa Andina',
+            subtitle: 'Tubérculo de altura',
+            image: 'https://placehold.co/600x400/A8763E/FFFFFF?text=Papa+Andina',
+            description: 'Las papas andinas, como la oca o la lisa, son variedades nativas cultivadas ancestralmente en la Puna. Su diversidad de colores y formas refleja la riqueza de nuestra agrobiodiversidad.',
+            value: 'Ricas en carbohidratos complejos, fibra, Vitamina C y minerales como el hierro. Son la base energética de la dieta andina y un símbolo de resiliencia cultural.',
+            uses: 'Se utilizan en guisos, sopas (calapurca), como guarnición o se consumen deshidratadas (chuño/tunta). También se pueden hacer chips saludables como alternativa a los snacks comerciales.'
+        },
+        {
+            id: 'quinua',
+            name: 'Quinua',
+            subtitle: 'El grano de oro de los Andes',
+            image: 'https://placehold.co/600x400/D4AC6E/FFFFFF?text=Quinua',
+            description: 'La quinua es un pseudocereal cultivado desde hace miles de años en la región andina. Es reconocida mundialmente por su excepcional perfil nutricional.',
+            value: 'Fuente de proteína completa (contiene todos los aminoácidos esenciales), fibra, hierro, calcio y magnesio. Su consumo es clave para una dieta equilibrada y para la soberanía alimentaria.',
+            uses: 'Versátil en la cocina: se usa en ensaladas, guisos, sopas, como reemplazo del arroz e incluso para hacer hamburguesas vegetarianas y postres.'
+        },
+        {
+            id: 'algarrobo',
+            name: 'Harina de Algarroba',
+            subtitle: 'Dulzura natural del monte',
+            image: 'https://placehold.co/600x400/5E452B/FFFFFF?text=Algarroba',
+            description: 'Proviene del fruto del algarrobo, un árbol nativo adaptado a climas áridos. Sus vainas se muelen para obtener una harina dulce y aromática.',
+            value: 'Aporta fibra, proteínas y minerales como calcio y hierro. Es un endulzante natural de bajo índice glucémico y un alimento con profundo arraigo cultural.',
+            uses: 'Se utiliza para hacer panes, galletas, bizcochos y bebidas energéticas tradicionales como la "añapa". Es un excelente sustituto del cacao en polvo.'
+        },
+        {
+            id: 'chanar',
+            name: 'Chañar',
+            subtitle: 'El fruto del árbol caminador',
+            image: 'https://placehold.co/600x400/C07A2E/FFFFFF?text=Chañar',
+            description: 'Es el fruto de un árbol nativo de la región. Su recolección es una práctica tradicional que lamentablemente se está perdiendo.',
+            value: 'Rico en vitaminas, minerales y antioxidantes. Culturalmente, su preparación en arrope (un tipo de jarabe espeso) es un saber que se transmite de generación en generación.',
+            uses: 'Principalmente para elaborar el "arrope de chañar", un dulce tradicional. También se puede usar para hacer jugos, mermeladas o como endulzante natural.'
+        },
+        {
+            id: 'maiz-morado',
+            name: 'Maíz Morado',
+            subtitle: 'El color de la tradición',
+            image: 'https://placehold.co/600x400/5B2A86/FFFFFF?text=Maíz+Morado',
+            description: 'Una variedad de maíz ancestral que debe su color a las antocianinas. Es un cultivo fundamental en la cultura andina, presente en comidas y ceremonias.',
+            value: 'Alto contenido de antioxidantes (antocianinas), que protegen las células del cuerpo. También aporta fibra. Su consumo está ligado a celebraciones y a la identidad comunitaria.',
+            uses: 'Es el ingrediente principal de la "chicha morada", una bebida refrescante y tradicional. También se usa para postres como la mazamorra y para hacer tortillas y harinas de colores.'
+        },
+        {
+            id: 'charqui',
+            name: 'Charqui',
+            subtitle: 'Carne conservada al sol',
+            image: 'https://placehold.co/600x400/7B4A3A/FFFFFF?text=Charqui',
+            description: 'Carne de llama o cordero deshidratada con sal y secada al sol de la Puna. Es una técnica de conservación ancestral que permite almacenar proteína por largos períodos.',
+            value: 'Excelente fuente de proteína de alta calidad, hierro y zinc. Representa la sabiduría ancestral para aprovechar los recursos y asegurar el alimento en un entorno desafiante.',
+            uses: 'Se rehidrata y se usa en guisos, sopas, empanadas o simplemente se come tostado como un snack nutritivo. Es la base de platos como el "charquicán".'
+        }
+    ];
+    
+    const accordionItems = [
+        {
+            title: 'Fase 1: Diagnóstico y Descubrimiento',
+            content: 'Comenzamos explorando nuestras propias ideas sobre "comer bien" y "comer mal". Luego, diseñamos y aplicamos encuestas para tener una "radiografía" de los hábitos alimentarios de nuestros compañeros.'
+        },
+        {
+            title: 'Fase 2: Investigación en el Terreno',
+            content: 'Nos convertimos en "detectives de sabores". Entrevistamos a abuelos y productores para rescatar saberes ancestrales sobre alimentos locales. También analizamos las etiquetas de los productos en la despensa escolar para entender qué contenían.'
+        },
+        {
+            title: 'Fase 3: Acción y Creación',
+            content: '¡Manos a la obra! Realizamos talleres de cocina donde aprendimos a preparar recetas saludables con productos regionales. Usamos la tecnología para crear infografías, presentaciones y un recetario para compartir lo aprendido.'
+        },
+        {
+            title: 'Fase 4: Comunicación y Difusión',
+            content: 'Lanzamos campañas de concientización en la escuela y la comunidad. Preparamos exposiciones orales y materiales visuales para comunicar nuestros hallazgos e inspirar a otros a sumarse al cambio.'
+        },
+        {
+            title: 'Fase 5: Evaluación y Reflexión',
+            content: 'Al final del viaje, volvimos a aplicar las encuestas para medir el impacto de nuestro trabajo. Reflexionamos en grupo sobre los logros, los desafíos y cómo podemos seguir promoviendo hábitos saludables en el futuro.'
+        }
+    ];
+
+    const ctx = document.getElementById('upfChart').getContext('2d');
+    let myChart;
+
+    function createOrUpdateChart(data, labels) {
+        if (myChart) {
+            myChart.destroy();
+        }
+        myChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Consumo Semanal',
+                    data: data,
+                    backgroundColor: [
+                        'rgba(132, 169, 140, 0.8)',
+                        'rgba(212, 172, 110, 0.8)',
+                        'rgba(192, 122, 46, 0.8)',
+                        'rgba(180, 180, 180, 0.7)',
+                    ],
+                    borderColor: [
+                        'rgba(132, 169, 140, 1)',
+                        'rgba(212, 172, 110, 1)',
+                        'rgba(192, 122, 46, 1)',
+                        'rgba(180, 180, 180, 1)',
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += context.parsed + '%';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function updateAnalysis(key) {
+        document.getElementById('analysis-title').textContent = chartData[key].title;
+        document.getElementById('analysis-text').textContent = chartData[key].text;
+        document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`btn-${key}`).classList.add('active');
+        createOrUpdateChart(chartData[key].data, chartData[key].labels);
+    }
+
+    document.getElementById('btn-gaseosas').addEventListener('click', () => updateAnalysis('gaseosas'));
+    document.getElementById('btn-snacks').addEventListener('click', () => updateAnalysis('snacks'));
+    document.getElementById('btn-galletas').addEventListener('click', () => updateAnalysis('galletas'));
+
+    updateAnalysis('gaseosas');
+
+    const foodGallery = document.getElementById('food-gallery');
+    regionalFoods.forEach(food => {
+        const card = document.createElement('div');
+        card.className = 'bg-white p-6 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer';
+        card.innerHTML = `
+            <img src="${food.image}" alt="${food.name}" class="w-full h-40 object-cover rounded-lg mb-4">
+            <h3 class="text-xl font-bold text-emerald-800">${food.name}</h3>
+            <p class="text-gray-500">${food.subtitle}</p>
+        `;
+        card.addEventListener('click', () => openModal(food));
+        foodGallery.appendChild(card);
+    });
+
+    const modal = document.getElementById('food-modal');
+    const closeModalBtn = document.getElementById('close-modal');
+
+    function openModal(food) {
+        document.getElementById('modal-title').textContent = food.name;
+        document.getElementById('modal-subtitle').textContent = food.subtitle;
+        document.getElementById('modal-image').src = food.image;
+        document.getElementById('modal-image').alt = food.name;
+        document.getElementById('modal-description').textContent = food.description;
+        document.getElementById('modal-value').textContent = food.value;
+        document.getElementById('modal-uses').textContent = food.uses;
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            modal.querySelector('.modal-content').classList.remove('scale-95');
+        }, 10);
+    }
+
+    function closeModal() {
+        modal.classList.add('opacity-0');
+        modal.querySelector('.modal-content').classList.add('scale-95');
+        setTimeout(() => modal.classList.add('hidden'), 300);
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    const accordionContainer = document.getElementById('accordion-container');
+    accordionItems.forEach((item, index) => {
+        const accordionItem = document.createElement('div');
+        accordionItem.className = 'bg-white rounded-lg shadow-sm overflow-hidden';
+        accordionItem.innerHTML = `
+            <button class="w-full text-left p-4 flex justify-between items-center font-medium text-gray-700 hover:bg-gray-50 focus:outline-none">
+                <span>${item.title}</span>
+                <span class="transform transition-transform duration-300">▼</span>
+            </button>
+            <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                <p class="p-4 pt-0 text-gray-600">${item.content}</p>
+            </div>
+        `;
+        accordionContainer.appendChild(accordionItem);
+
+        const button = accordionItem.querySelector('button');
+        const content = accordionItem.querySelector('.accordion-content');
+        const icon = accordionItem.querySelector('span:last-child');
+
+        button.addEventListener('click', () => {
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                icon.classList.remove('rotate-180');
+            } else {
+                document.querySelectorAll('.accordion-content').forEach(el => el.style.maxHeight = null);
+                document.querySelectorAll('.accordion-container button span:last-child').forEach(el => el.classList.remove('rotate-180'));
+                content.style.maxHeight = content.scrollHeight + "px";
+                icon.classList.add('rotate-180');
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>
